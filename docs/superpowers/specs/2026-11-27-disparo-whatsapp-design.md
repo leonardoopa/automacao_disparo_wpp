@@ -66,7 +66,7 @@ Cada comando roda com `docker compose run --rm sender <comando>`.
 
 ### Regras
 
-- **Números:** mantém só os dígitos; acrescenta `55` aos de 10 ou 11 dígitos; remove duplicados; lista os inválidos.
+- **Números:** só do Brasil, com DDD. Mantém só os dígitos; acrescenta `55` aos de 10 ou 11 dígitos; remove duplicados. Qualquer outro formato, inclusive estrangeiro, é listado como inválido (revisão final: na dúvida, não enviar).
 - **Marcador vazio:** o sorteio usa só as variações que o contato consegue preencher. Se nenhuma servir, o contato é pulado e aparece no relatório.
 - **Antes de cada envio:** confere a conexão da instância e se o número tem WhatsApp.
 - **Imagens:** cada imagem é uma mensagem, com 3 a 6 segundos entre elas. Se uma falhar depois de outra já ter sido entregue, o contato fica `incerto`. O limite diário conta contatos, não mensagens.

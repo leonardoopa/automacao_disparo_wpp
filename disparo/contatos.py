@@ -8,6 +8,8 @@ from pathlib import Path
 
 CARACTERES_VALIDOS = re.compile(r"[0-9 +\-().]+")
 CODIFICACOES = ("utf-8-sig", "cp1252")
+# 55, DDD sem zeros e então celular (9 e mais 8 dígitos) ou número de 8 dígitos.
+NUMERO_BRASILEIRO = re.compile(r"55[1-9]{2}(9\d{8}|[2-9]\d{7})")
 
 
 class ContatosError(ValueError):
@@ -50,14 +52,14 @@ def normalizar_numero(bruto: str) -> str | None:
     texto = bruto.strip()
     if not CARACTERES_VALIDOS.fullmatch(texto):
         return None
-    texto = re.sub(r"\.0$", "", texto)
+    texto = re.sub(r"\.0{1,2}$", "", texto)
     digitos = re.sub(r"\D", "", texto)
-    if texto.startswith("+"):
-        return digitos if 8 <= len(digitos) <= 15 else None
-    digitos = digitos.lstrip("0")
-    if len(digitos) in (10, 11):
-        digitos = "55" + digitos
-    return digitos if 12 <= len(digitos) <= 15 else None
+    if not texto.startswith("+"):
+        digitos = digitos.lstrip("0")
+        if len(digitos) in (10, 11):
+            digitos = "55" + digitos
+    # Só aceita o formato exato: na dúvida, não envia para um número que pode ser de outra pessoa.
+    return digitos if NUMERO_BRASILEIRO.fullmatch(digitos) else None
 
 
 def _nome_coluna(cabecalho: str) -> str:
@@ -100,7 +102,7 @@ def ler_contatos(caminho: Path) -> ListaContatos:
             continue
         numero = normalizar_numero(bruto)
         if numero is None:
-            invalidos.append(Invalido(leitor.line_num, bruto, "número inválido"))
+            invalidos.append(Invalido(leitor.line_num, bruto, "não é um número do Brasil com DDD"))
         elif numero in vistos:
             duplicados += 1
         else:

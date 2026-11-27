@@ -9,6 +9,8 @@ import requests
 from disparo.mensagem import Imagem
 
 TIMEOUT_IMAGEM = 60
+# Respostas dadas antes de a API tentar enviar.
+STATUS_ANTES_DO_ENVIO = (401, 403, 404, 413)
 
 
 class ErroEvolution(Exception):
@@ -23,6 +25,20 @@ class EnvioIncerto(Exception):
 class NumeroWhatsApp:
     existe: bool
     jid: str
+
+
+def _numero_recusado(resposta) -> bool:
+    """A API devolve 400 tanto antes quanto depois de enviar (v2.3.8).
+
+    Só a recusa de um número sem WhatsApp garante que nada saiu.
+    """
+    if resposta.status_code != 400:
+        return False
+    try:
+        mensagens = resposta.json()["response"]["message"]
+        return any(isinstance(m, dict) and m.get("exists") is False for m in mensagens)
+    except (ValueError, KeyError, TypeError):
+        return False
 
 
 class ClienteEvolution:
@@ -95,6 +111,6 @@ class ClienteEvolution:
         if resposta.status_code in (200, 201):
             return
         detalhe = f"HTTP {resposta.status_code}: {resposta.text[:200]}"
-        if 400 <= resposta.status_code < 500:
+        if resposta.status_code in STATUS_ANTES_DO_ENVIO or _numero_recusado(resposta):
             raise ErroEvolution(detalhe)
         raise EnvioIncerto(detalhe)

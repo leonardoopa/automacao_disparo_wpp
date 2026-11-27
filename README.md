@@ -38,11 +38,14 @@ Todos ficam em `data/` e não vão para o git.
 | `data/mensagem.txt` | Texto da mensagem. `{nome}` é trocado pela coluna `nome`. Uma linha só com `---` separa variações, sorteadas a cada contato. |
 | `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, enviados na ordem do nome: use `01-`, `02-`. A primeira leva o texto como legenda. |
 
-Há modelos em `data/contatos.exemplo.csv` e `data/mensagem.exemplo.txt`.
+Há modelos em `data/contatos.exemplo.csv` e `data/mensagem.exemplo.txt`. Não coloque dados reais
+neles, porque vão para o git. Crie os arquivos sem `.exemplo` no nome.
 
 No Excel, formate a coluna de números como **texto** antes de salvar, e salve como CSV UTF-8. Um
-número exibido como `5,51E+12` perdeu dígitos e será rejeitado. Números sem o código do país
-recebem `55`.
+número exibido como `5,51E+12` perdeu dígitos e será rejeitado.
+
+São aceitos números do Brasil com DDD, com ou sem o `55`. Qualquer outro formato, inclusive número
+estrangeiro, aparece como inválido e não recebe.
 
 ## 3. Conectar o WhatsApp
 
@@ -77,6 +80,14 @@ apague `data/envios.db` antes da campanha se quiser que ele receba de novo.
 
 ## 6. Disparar
 
+Se já houve um disparo antes, remova o container parado. Sem isso o Docker recusa o nome.
+
+```bash
+docker rm disparo
+```
+
+Inicie o envio:
+
 ```bash
 docker compose run -d --name disparo sender disparar
 ```
@@ -94,17 +105,14 @@ tampa aberta):
 caffeinate -i docker wait disparo
 ```
 
-Parar e remover o container:
+Parar o envio:
 
 ```bash
 docker stop disparo
 ```
 
-```bash
-docker rm disparo
-```
-
-Para continuar, rode o comando de disparo de novo. Quem já recebeu não recebe outra vez.
+Para continuar, rode de novo os dois comandos do início desta seção. Quem já recebeu não recebe
+outra vez.
 
 O envio respeita o intervalo, o limite diário e o horário. Fora do horário ou com o limite
 atingido, o programa espera e continua sozinho.
@@ -112,7 +120,7 @@ atingido, o programa espera e continua sozinho.
 ### Parada de segurança
 
 O envio para se o WhatsApp não estiver conectado ou se houver 3 falhas seguidas. Confira a
-instância no manager antes de rodar de novo. Logo depois de reiniciar o Docker, a conexão pode
+instância no manager, rode `docker rm disparo` e inicie o envio de novo. Logo depois de reiniciar o Docker, a conexão pode
 levar alguns segundos para voltar.
 
 ## 7. Relatório

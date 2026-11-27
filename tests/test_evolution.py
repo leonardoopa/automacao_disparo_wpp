@@ -103,7 +103,17 @@ def test_enviar_texto():
 @pytest.mark.parametrize(
     "resultado,erro",
     [
-        (Resposta(400, {"error": "x"}), ErroEvolution),
+        # A API devolve 400 também para erros que acontecem depois de enviar.
+        (Resposta(400, {"response": {"message": ["Error: Connection Closed"]}}), EnvioIncerto),
+        (Resposta(400, {"error": "x"}), EnvioIncerto),
+        (Resposta(400, None), EnvioIncerto),
+        (Resposta(429, {"error": "x"}), EnvioIncerto),
+        # Rejeições que acontecem com certeza antes do envio.
+        (Resposta(400, {"response": {"message": [{"jid": "j", "exists": False}]}}), ErroEvolution),
+        (Resposta(401, {"error": "x"}), ErroEvolution),
+        (Resposta(403, {"error": "x"}), ErroEvolution),
+        (Resposta(404, {"error": "x"}), ErroEvolution),
+        (Resposta(413, None), ErroEvolution),
         (requests.ConnectTimeout("sem conexão"), ErroEvolution),
         (Resposta(500, {"error": "x"}), EnvioIncerto),
         (Resposta(302, {}), EnvioIncerto),
