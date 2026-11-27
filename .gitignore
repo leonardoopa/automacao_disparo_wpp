@@ -1,0 +1,8 @@
+.env
+data/*
+!data/*.exemplo.*
+__pycache__/
+*.pyc
+.pytest_cache/
+.superpowers/
+.DS_Store

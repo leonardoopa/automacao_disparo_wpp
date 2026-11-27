@@ -1,0 +1,6 @@
+data
+.env
+.git
+docs
+.superpowers
+**/__pycache__
