@@ -11,6 +11,9 @@ from disparo.mensagem import (
     validar,
 )
 
+PNG = b"\x89PNG\r\n\x1a\n-dados"
+JPG = b"\xff\xd8\xff-dados"
+
 
 def test_variacoes(tmp_path):
     p = tmp_path / "m.txt"
@@ -61,10 +64,10 @@ def test_nenhuma_serve():
 
 
 def test_imagens_em_ordem(tmp_path):
-    (tmp_path / "02.png").write_bytes(b"dois")
-    (tmp_path / "01.JPG").write_bytes(b"um")
+    (tmp_path / "02.png").write_bytes(PNG)
+    (tmp_path / "01.JPG").write_bytes(JPG)
     (tmp_path / ".DS_Store").write_bytes(b"x")
-    assert ler_imagens(tmp_path) == [Imagem("01.JPG", b"um"), Imagem("02.png", b"dois")]
+    assert ler_imagens(tmp_path) == [Imagem("01.JPG", JPG), Imagem("02.png", PNG)]
 
 
 def test_sem_pasta(tmp_path):
@@ -75,12 +78,18 @@ def test_sem_pasta(tmp_path):
     "nome,dados",
     [
         ("arte.heic", b"x"),
+        ("renomeada.jpg", b"\x00\x00\x00\x18ftypheic"),
         ("vazia.png", b""),
-        ("grande.jpg", b"x" * (16 * 1024 * 1024 + 1)),
+        ("grande.jpg", JPG + b"x" * (16 * 1024 * 1024)),
     ],
-    ids=["formato", "vazia", "grande"],
+    ids=["formato", "conteudo", "vazia", "grande"],
 )
 def test_imagem_recusada(tmp_path, nome, dados):
     (tmp_path / nome).write_bytes(dados)
     with pytest.raises(MensagemError, match=nome):
         ler_imagens(tmp_path)
+
+
+def test_aceita_webp(tmp_path):
+    (tmp_path / "a.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+    assert [i.nome for i in ler_imagens(tmp_path)] == ["a.webp"]

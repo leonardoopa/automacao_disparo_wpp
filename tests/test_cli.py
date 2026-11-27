@@ -10,6 +10,7 @@ from disparo.evolution import ClienteEvolution, NumeroWhatsApp
 from disparo.historico import Historico, Status
 
 A, B, C = "5511987650001", "5511987650002", "5511987650003"
+PNG = b"\x89PNG\r\n\x1a\n-dados"
 
 
 @pytest.fixture
@@ -36,8 +37,8 @@ def registros(tmp_path):
 
 def test_simular(env, tmp_path, capsys):
     (tmp_path / "imagens").mkdir()
-    (tmp_path / "imagens" / "02-b.png").write_bytes(b"b")
-    (tmp_path / "imagens" / "01-a.png").write_bytes(b"a")
+    (tmp_path / "imagens" / "02-b.png").write_bytes(PNG)
+    (tmp_path / "imagens" / "01-a.png").write_bytes(PNG)
     assert main(["simular"], env) == 0
     saida = capsys.readouterr().out
     assert "Oi Ana!" in saida
@@ -85,8 +86,8 @@ def test_parada_segura(env, monkeypatch, capsys):
 def test_disparar_envia_imagens(env, tmp_path, monkeypatch):
     (tmp_path / "contatos.csv").write_text(f"numero;nome\n{A};Ana\n", encoding="utf-8")
     (tmp_path / "imagens").mkdir()
-    (tmp_path / "imagens" / "01.png").write_bytes(b"a")
-    (tmp_path / "imagens" / "02.png").write_bytes(b"b")
+    (tmp_path / "imagens" / "01.png").write_bytes(PNG)
+    (tmp_path / "imagens" / "02.png").write_bytes(PNG)
     envios = []
     monkeypatch.setattr(ClienteEvolution, "estado_conexao", lambda self: "open")
     monkeypatch.setattr(

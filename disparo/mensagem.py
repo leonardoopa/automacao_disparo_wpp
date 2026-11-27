@@ -13,6 +13,14 @@ EXTENSOES = {".jpg", ".jpeg", ".png", ".webp"}
 TAMANHO_MAXIMO = 16 * 1024 * 1024
 
 
+def _parece_imagem(dados: bytes) -> bool:
+    """Confere a assinatura do arquivo: a extensão pode mentir (HEIC renomeado, por exemplo)."""
+    jpeg = dados.startswith(b"\xff\xd8\xff")
+    png = dados.startswith(b"\x89PNG\r\n\x1a\n")
+    webp = dados.startswith(b"RIFF") and dados[8:12] == b"WEBP"
+    return jpeg or png or webp
+
+
 class MensagemError(ValueError):
     pass
 
@@ -80,5 +88,9 @@ def ler_imagens(pasta: Path) -> list[Imagem]:
         dados = arquivo.read_bytes()
         if not dados or len(dados) > TAMANHO_MAXIMO:
             raise MensagemError(f"{arquivo.name} está vazia ou passa de 16 MB.")
+        if not _parece_imagem(dados):
+            raise MensagemError(
+                f"{arquivo.name} não é uma imagem JPG, PNG ou WEBP. Exporte o arquivo de novo."
+            )
         imagens.append(Imagem(arquivo.name, dados))
     return imagens
