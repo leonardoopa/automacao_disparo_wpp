@@ -30,7 +30,11 @@ A senha do PostgreSQL vale a partir da primeira subida. Não a troque depois.
 
 ## 2. Arquivos da campanha
 
-Todos ficam em `data/` e não vão para o git.
+Todos ficam em `data/`, pasta que o git ignora por inteiro. Crie a pasta e copie os modelos:
+
+```bash
+mkdir -p data/imagens && cp -n exemplos/contatos.csv exemplos/mensagem.txt data/
+```
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -38,8 +42,7 @@ Todos ficam em `data/` e não vão para o git.
 | `data/mensagem.txt` | Texto da mensagem. `{nome}` é trocado pela coluna `nome`. Uma linha só com `---` separa variações, sorteadas a cada contato. |
 | `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, enviados depois do texto, na ordem do nome: use `01-`, `02-`. |
 
-Há modelos em `data/contatos.exemplo.csv` e `data/mensagem.exemplo.txt`. Não coloque dados reais
-neles, porque vão para o git. Crie os arquivos sem `.exemplo` no nome.
+Os modelos ficam em `exemplos/` e vão para o git: não coloque dados reais neles.
 
 No Excel, formate a coluna de números como **texto** antes de salvar, e salve como CSV UTF-8. Um
 número exibido como `5,51E+12` perdeu dígitos e será rejeitado.

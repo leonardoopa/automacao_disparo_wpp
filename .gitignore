@@ -1,6 +1,11 @@
 .env
-data/*
-!data/*.exemplo.*
+# Dados reais (contatos, mensagens, imagens, histórico) nunca vão para o git.
+data/
+*.csv
+*.xlsx
+*.xls
+*.vcf
+!exemplos/contatos.csv
 __pycache__/
 *.pyc
 .pytest_cache/
