@@ -1,7 +1,0 @@
-Oi {nome}! Tudo bem? Passando para contar uma novidade.
-
-Responda SAIR para não receber mais mensagens.
----
-Olá {nome}, temos uma novidade para você.
-
-Responda SAIR para não receber mais mensagens.

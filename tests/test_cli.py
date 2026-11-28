@@ -43,7 +43,7 @@ def test_simular(env, tmp_path, capsys):
     saida = capsys.readouterr().out
     assert "Oi Ana!" in saida
     assert "abc" in saida
-    assert "01-a.png, 02-b.png" in saida
+    assert "texto, 01-a.png, 02-b.png" in saida
     assert "falta um campo" in saida
     assert "1 dia" in saida
     assert registros(tmp_path) == {}
@@ -93,12 +93,14 @@ def test_disparar_envia_imagens(env, tmp_path, monkeypatch):
     monkeypatch.setattr(
         ClienteEvolution, "verificar_numero", lambda self, n: NumeroWhatsApp(True, n))
     monkeypatch.setattr(
+        ClienteEvolution, "enviar_texto", lambda self, destino, texto: envios.append(texto))
+    monkeypatch.setattr(
         ClienteEvolution, "enviar_imagem",
         lambda self, destino, imagem, legenda="": envios.append((imagem.nome, legenda)))
     monkeypatch.setattr("disparo.envio.segundos_ate_liberar", lambda *a: 0)
     monkeypatch.setattr("time.sleep", lambda segundos: None)
     assert main(["disparar"], env) == 0
-    assert envios == [("01.png", "Oi Ana!"), ("02.png", "")]
+    assert envios == ["Oi Ana!", ("01.png", ""), ("02.png", "")]
     assert registros(tmp_path) == {A: Status.ENVIADO}
 
 

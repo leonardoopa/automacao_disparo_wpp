@@ -52,7 +52,7 @@ Dentro da opção escolhida, um script único com SQLite atende um chip enviando
 
 - `contatos.csv`: coluna `numero` obrigatória; outras colunas, como `nome`, são opcionais. Separador `,` ou `;`.
 - `mensagem.txt`: texto da mensagem. Colunas do CSV viram marcadores, como `{nome}`. Variações separadas por uma linha `---` são sorteadas a cada envio.
-- `imagens/` (opcional): arquivos `.jpg`, `.jpeg`, `.png` ou `.webp`, de até 16 MB, enviados na ordem do nome. A primeira leva o texto como legenda. Outro formato na pasta é erro.
+- `imagens/` (opcional): arquivos `.jpg`, `.jpeg`, `.png` ou `.webp`, de até 16 MB, enviados depois do texto, na ordem do nome. Outro formato na pasta é erro.
 - `envios.db`: histórico dos envios.
 
 ### Uso
@@ -69,7 +69,7 @@ Cada comando roda com `docker compose run --rm sender <comando>`.
 - **Números:** só do Brasil, com DDD. Mantém só os dígitos; acrescenta `55` aos de 10 ou 11 dígitos; remove duplicados. Qualquer outro formato, inclusive estrangeiro, é listado como inválido (revisão final: na dúvida, não enviar).
 - **Marcador vazio:** o sorteio usa só as variações que o contato consegue preencher. Se nenhuma servir, o contato é pulado e aparece no relatório.
 - **Antes de cada envio:** confere a conexão da instância e se o número tem WhatsApp.
-- **Imagens:** cada imagem é uma mensagem, com 3 a 6 segundos entre elas. Se uma falhar depois de outra já ter sido entregue, o contato fica `incerto`. O limite diário conta contatos, não mensagens.
+- **Imagens:** primeiro vai o texto, em mensagem própria; depois cada imagem, com 3 a 6 segundos entre as mensagens (ordem pedida em 27/11/2026, depois do primeiro teste). Se uma falhar depois de outra já ter sido entregue, o contato fica `incerto`. O limite diário conta contatos, não mensagens.
 - **Intervalo:** sorteado entre `INTERVALO_MIN=45` e `INTERVALO_MAX=60`. Mínimo abaixo de 30 segundos é recusado.
 - **Limite diário:** `LIMITE_DIARIO=100`, definido pelo dono do projeto (a proposta inicial era 30). Cerca de 1h30 de envio por dia, com mais risco de banimento.
 - **Janela de envio:** das 09:00 às 20:00, horário de São Paulo. Fora da janela ou com o limite atingido, o script espera e continua sozinho.
