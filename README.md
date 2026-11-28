@@ -1,6 +1,6 @@
 # Disparo de mensagens no WhatsApp
 
-Envia uma mensagem individual, com imagens opcionais, para cada número de uma lista, usando a
+Envia uma mensagem individual, seguida de imagens opcionais, para cada número de uma lista, usando a
 [Evolution API](https://github.com/evolution-foundation/evolution-api). Tudo roda em Docker.
 
 ## Antes de usar
@@ -36,7 +36,7 @@ Todos ficam em `data/` e não vão para o git.
 |---|---|
 | `data/contatos.csv` | Primeira linha com a coluna `numero`. Outras colunas, como `nome`, são opcionais. Separador `;` ou `,`. |
 | `data/mensagem.txt` | Texto da mensagem. `{nome}` é trocado pela coluna `nome`. Uma linha só com `---` separa variações, sorteadas a cada contato. |
-| `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, enviados na ordem do nome: use `01-`, `02-`. A primeira leva o texto como legenda. |
+| `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, enviados depois do texto, na ordem do nome: use `01-`, `02-`. |
 
 Há modelos em `data/contatos.exemplo.csv` e `data/mensagem.exemplo.txt`. Não coloque dados reais
 neles, porque vão para o git. Crie os arquivos sem `.exemplo` no nome.

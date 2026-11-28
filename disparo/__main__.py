@@ -46,7 +46,7 @@ def _simular(
     config: Config, lista: ListaContatos, variacoes: list[str], imagens: list[Imagem]
 ) -> int:
     if imagens:
-        print("Imagens, na ordem de envio: " + ", ".join(i.nome for i in imagens))
+        print("Ordem de envio: texto, " + ", ".join(i.nome for i in imagens))
     else:
         print("Nenhuma imagem em data/imagens: o envio será só de texto.")
     rng = random.Random()

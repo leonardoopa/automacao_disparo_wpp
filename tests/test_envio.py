@@ -201,24 +201,24 @@ def test_sem_campo(cenario):
     assert cenario.cliente.chamadas == 0
 
 
-def test_imagens_na_ordem(cenario):
+def test_texto_primeiro_e_depois_as_imagens(cenario):
     assert cenario.rodar(A, imagens=IMAGENS).enviados == 1
-    primeira, segunda = cenario.cliente.envios
-    assert primeira[2] == ("01.png", "Oi")
-    assert segunda[2] == ("02.png", "")
-    assert 3 <= (segunda[0] - primeira[0]).total_seconds() <= 6
+    envios = cenario.cliente.envios
+    assert [e[2] for e in envios] == ["Oi", ("01.png", ""), ("02.png", "")]
+    for anterior, seguinte in zip(envios, envios[1:]):
+        assert 3 <= (seguinte[0] - anterior[0]).total_seconds() <= 6
 
 
-def test_falha_primeira_imagem(cenario):
+def test_falha_no_texto(cenario):
     cenario.cliente.erros = [ErroEvolution("x")]
     cenario.rodar(A, imagens=IMAGENS)
     assert cenario.status(A) == Status.FALHOU
     assert cenario.cliente.envios == []
 
 
-def test_falha_segunda_imagem(cenario):
+def test_falha_na_imagem_depois_do_texto(cenario):
     cenario.cliente.erros = [None, ErroEvolution("x")]
     assert cenario.rodar(A, imagens=IMAGENS).incertos == 1
     registro = cenario.historico.obter(A)
     assert registro.status == Status.INCERTO
-    assert registro.detalhe.startswith("envio parcial: 1 de 2")
+    assert registro.detalhe.startswith("envio parcial: 1 de 3")

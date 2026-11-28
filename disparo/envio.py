@@ -14,7 +14,7 @@ from disparo.mensagem import Imagem, escolher
 
 FALHAS_SEGUIDAS_MAXIMAS = 3
 FATIA_DE_ESPERA = 60
-PAUSA_ENTRE_IMAGENS = (3, 6)
+PAUSA_ENTRE_PARTES = (3, 6)
 
 
 @dataclass
@@ -48,20 +48,19 @@ def _esperar(config, historico, proximo, agora, dormir, log) -> None:
 
 
 def _entregar(cliente, jid, texto, imagens, dormir, rng) -> tuple[Status, str]:
-    """Envia todas as partes da mensagem e diz em que estado o contato ficou."""
-    total = len(imagens) or 1
+    """Envia o texto e depois as imagens, e diz em que estado o contato ficou."""
+    partes = [lambda: cliente.enviar_texto(jid, texto)]
+    partes += [lambda imagem=imagem: cliente.enviar_imagem(jid, imagem) for imagem in imagens]
     entregues = 0
     try:
-        if not imagens:
-            cliente.enviar_texto(jid, texto)
-        for posicao, imagem in enumerate(imagens):
-            if posicao:
-                dormir(rng.uniform(*PAUSA_ENTRE_IMAGENS))
-            cliente.enviar_imagem(jid, imagem, "" if posicao else texto)
+        for enviar in partes:
+            if entregues:
+                dormir(rng.uniform(*PAUSA_ENTRE_PARTES))
+            enviar()
             entregues += 1
     except (ErroEvolution, EnvioIncerto) as erro:
         if entregues:
-            return Status.INCERTO, f"envio parcial: {entregues} de {total}. {erro}"
+            return Status.INCERTO, f"envio parcial: {entregues} de {len(partes)}. {erro}"
         status = Status.INCERTO if isinstance(erro, EnvioIncerto) else Status.FALHOU
         return status, str(erro)
     return Status.ENVIADO, ""
