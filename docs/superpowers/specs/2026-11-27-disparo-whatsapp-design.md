@@ -52,7 +52,7 @@ Dentro da opção escolhida, um script único com SQLite atende um chip enviando
 
 - `contatos.csv`: coluna `numero` obrigatória; outras colunas, como `nome`, são opcionais. Separador `,` ou `;`.
 - `mensagem.txt`: texto da mensagem. Colunas do CSV viram marcadores, como `{nome}`. Variações separadas por uma linha `---` são sorteadas a cada envio.
-- `imagens/` (opcional): arquivos `.jpg`, `.jpeg`, `.png` ou `.webp`, de até 16 MB, enviados depois do texto, na ordem do nome. Outro formato na pasta é erro.
+- `imagens/` (opcional): arquivos `.jpg`, `.jpeg`, `.png` ou `.webp`, de até 16 MB, Uma imagem só leva o texto como legenda (07/12/2026); com duas ou mais, o texto vai antes e as imagens seguem a ordem do nome. Outro formato na pasta é erro.
 - `envios.db`: histórico dos envios.
 
 ### Uso

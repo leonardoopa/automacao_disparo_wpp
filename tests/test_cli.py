@@ -116,3 +116,10 @@ def test_relatorio(env, tmp_path):
     assert list(linhas[0]) == ["numero", "nome", "status", "detalhe", "atualizado_em"]
     assert [(l["numero"], l["status"]) for l in linhas] == [
         (A, "enviado"), (B, "pendente"), (C, "pulado"), ("abc", "invalido")]
+
+
+def test_simular_com_uma_imagem_mostra_legenda(env, tmp_path, capsys):
+    (tmp_path / "imagens").mkdir()
+    (tmp_path / "imagens" / "arte.png").write_bytes(PNG)
+    assert main(["simular"], env) == 0
+    assert "arte.png, com o texto como legenda" in capsys.readouterr().out

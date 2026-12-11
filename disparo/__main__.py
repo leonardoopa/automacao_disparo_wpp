@@ -45,7 +45,9 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
 def _simular(
     config: Config, lista: ListaContatos, variacoes: list[str], imagens: list[Imagem]
 ) -> int:
-    if imagens:
+    if len(imagens) == 1:
+        print(f"Envio em uma mensagem: {imagens[0].nome}, com o texto como legenda.")
+    elif imagens:
         print("Ordem de envio: texto, " + ", ".join(i.nome for i in imagens))
     else:
         print("Nenhuma imagem em data/imagens: o envio será só de texto.")

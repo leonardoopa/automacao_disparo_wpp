@@ -48,9 +48,15 @@ def _esperar(config, historico, proximo, agora, dormir, log) -> None:
 
 
 def _entregar(cliente, jid, texto, imagens, dormir, rng) -> tuple[Status, str]:
-    """Envia o texto e depois as imagens, e diz em que estado o contato ficou."""
-    partes = [lambda: cliente.enviar_texto(jid, texto)]
-    partes += [lambda imagem=imagem: cliente.enviar_imagem(jid, imagem) for imagem in imagens]
+    """Envia a mensagem e diz em que estado o contato ficou.
+
+    Uma imagem só leva o texto como legenda. Com duas ou mais, o texto vai antes.
+    """
+    if len(imagens) == 1:
+        partes = [lambda: cliente.enviar_imagem(jid, imagens[0], texto)]
+    else:
+        partes = [lambda: cliente.enviar_texto(jid, texto)]
+        partes += [lambda imagem=imagem: cliente.enviar_imagem(jid, imagem) for imagem in imagens]
     entregues = 0
     try:
         for enviar in partes:

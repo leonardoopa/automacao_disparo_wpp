@@ -40,7 +40,7 @@ mkdir -p data/imagens && cp -n exemplos/contatos.csv exemplos/mensagem.txt data/
 |---|---|
 | `data/contatos.csv` | Primeira linha com a coluna `numero`. Outras colunas, como `nome`, são opcionais. Separador `;` ou `,`. |
 | `data/mensagem.txt` | Texto da mensagem. `{nome}` é trocado pela coluna `nome`. Uma linha só com `---` separa variações, sorteadas a cada contato. |
-| `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, enviados depois do texto, na ordem do nome: use `01-`, `02-`. |
+| `data/imagens/` | Opcional. JPG, PNG ou WEBP, até 16 MB, Com uma imagem só, o texto vai como legenda dela. Com duas ou mais, o texto vai primeiro e as imagens seguem na ordem do nome: use `01-`, `02-`. |
 
 Os modelos ficam em `exemplos/` e vão para o git: não coloque dados reais neles.
 

@@ -222,3 +222,14 @@ def test_falha_na_imagem_depois_do_texto(cenario):
     registro = cenario.historico.obter(A)
     assert registro.status == Status.INCERTO
     assert registro.detalhe.startswith("envio parcial: 1 de 3")
+
+
+def test_uma_imagem_leva_o_texto_como_legenda(cenario):
+    assert cenario.rodar(A, imagens=IMAGENS[:1]).enviados == 1
+    assert [e[2] for e in cenario.cliente.envios] == [("01.png", "Oi")]
+
+
+def test_falha_na_imagem_unica_e_falha(cenario):
+    cenario.cliente.erros = [ErroEvolution("x")]
+    cenario.rodar(A, imagens=IMAGENS[:1])
+    assert cenario.status(A) == Status.FALHOU
